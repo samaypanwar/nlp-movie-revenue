@@ -2,6 +2,12 @@
 
 Do plot overviews improve prediction on later releases after accounting for release timing, genre, runtime, franchise status, and production companies?
 
+The follow-up experiments also test whether descriptions alone predict revenue better than a constant baseline. See [experiments](experiments/README.md) for the scripts and run instructions.
+
+- [Topic and embedding interpretation](reports/Movie_Text_Predictive_Patterns.md): the latest ANLS CSSNMF comparison, topic summaries, and embedding examples.
+- [Description-only results](reports/Movie_Description_Only_Results.md): ridge baselines and the earlier projected CSSNMF fits.
+- [Metadata comparison](reports/Movie_Revenue_Next_Experiments.md): tuned ridge and metadata-aware CSSNMF.
+
 ## Rebuild the data
 
 From the repository root, run `poetry install` with Python 3.14. Put the Kaggle [movie metadata CSV](https://www.kaggle.com/datasets/sibamsamanta07/movies-dataset-45k-films-with-budget-and-revenue) in `~/datasets/nlp-movie-revenue/raw/movies_metadata.csv`. Set `MOVIE_DATA_DIR` to use a different external directory. Download the CPI snapshot once, then rebuild any time with the same inputs.

@@ -2,6 +2,11 @@
 .ipynb_checkpoints/
 __pycache__/
 .env
+.venv/
+venv/
+.venv-experiments/
+*.pyc
+*.npz
 *.csv
 *.parquet
 *.zip
