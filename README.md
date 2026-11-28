@@ -1,6 +1,10 @@
-# Movie overviews and box-office revenue
+# Predicting movie revenue from plot overviews
 
-Do plot overviews improve prediction on later releases after accounting for release timing, genre, runtime, franchise status, and production companies?
+Can plot descriptions predict recorded movie revenue, and do they add information beyond metadata?
+
+The [project write-up](reports/movie_revenue_report.pdf) consolidates the analysis in IMRaD format. Its editable source is [latex/main.tex](latex/main.tex). Embeddings with median regression achieve log MAE 2.276 versus 2.433 for a constant baseline on 2,806 later films. The separate metadata ridge comparison finds little incremental value from text. These are exploratory results on previously inspected release windows.
+
+Run instructions are in [experiments/README.md](experiments/README.md). Earlier Markdown reports under `reports/` preserve the experiment history; the PDF is the consolidated write-up.
 
 ## Rebuild the data
 
@@ -31,17 +35,14 @@ For the optional contextual representation, install with `poetry run python -m p
 
 The raw file contains 45,466 rows. The current cleaner retains 32,105 overviews and 6,348 films with positive recorded revenue and valid dates. The CSV has no per-film currency, geographic revenue scope, or receipt timing. Report log recorded revenue as the primary target and the CPI-adjusted model as a sensitivity under a comparable nominal USD assumption. The adjustment multiplies by annual 2016 CPI-U divided by annual release-year CPI-U from [FRED CPIAUCNS](https://fred.stlouisfed.org/series/CPIAUCNS). It approximates receipt timing with release year. Treat the experiment as retrospective and conditional on the dataset's revenue coverage.
 
-## Remaining milestones
-
-Milestones 1 and 2 are implemented in the model notebook. Across 2,660 evaluation films with listed companies, adding the frozen embedding increased log MAE by 0.025 (95% paired interval 0.005 to 0.045). In 2014–2016 the change was 0.006 (−0.032 to 0.044). Omitting company indicators increased pooled log MAE by 0.166 (0.127 to 0.204), the largest control ablation. The genre-specific time trends and budget sensitivity remain for milestone 3.
-
-1. **Measure the incremental value of plot.** Use the existing expanding release windows. Compare one controls-only model with the same model plus plot on identical films. Include release year and month, runtime, multi-label genre, collection membership as a franchise proxy, and production-company indicators. Fit rare-company pooling and other transforms on earlier films only. Use the frozen embedding for the primary comparison and keep TF-IDF and five-topic NMF as references. Report paired changes in log MAE by release window and overall, with 95% paired bootstrap intervals that resample films within release year for pooled estimates. These intervals describe uncertainty conditional on the observed years and fitted models. Report CPI adjustment on the same films as a sensitivity. The 2014–2016 window has already been inspected.
-2. **Explain where plot helps and which controls matter.** Report paired error changes by major genre and release window, with film counts and intervals. Use 30 unique films as an initial display floor and interpret the interval width alongside the count. Genre groups overlap. Pool production companies in the model and compare films with a company well represented in training against films without one when there is enough support. The coverage audit found that the largest genre × company cell in 2014–2016 has 18 films, or 17 after also splitting by collection status. Use those intersections to document coverage rather than rank effects. Inspect a few films where the plot model helped or hurt. For the unsupervised result, document the five NMF topics with top words, representative films, sizes, and a brief stability check.
-3. **Check the controls on matched samples.** Drop one control block at a time from the full baseline to measure its incremental predictive value with the other controls present. Keep the release-time terms in every model used to estimate plot's contribution. Check whether that contribution persists when allowing genre-specific time trends. Run budget as a separate matched-cohort sensitivity, comparing the full controls with and without plot on the same budget-observed films. Report these as predictive comparisons for films with recorded revenue.
-4. **Complete the IMRaD report.** Use a compact table for the main paired comparison, a PNG with uncertainty bars for supported slices, and a topic summary. Explain the time split, the definition of each control, the limits of currency and revenue coverage, and which conclusions survive the sensitivity checks. Write the abstract after the results and link the submission revision.
-
 ## Report
 
-`latex/main.tex` is the 12-point IMRaD entry point. Include the abstract, all team names, Andrew IDs and campuses on the first page, and a code appendix link. The limit is 10 pages excluding the code appendix and at most nine figures and tables combined. Deadline in the project brief is December 9, 2026 at 11:59 p.m. ET on Gradescope.
+The consolidated report uses 12-point text, four IMRaD sections, two tables, references, and a separate code appendix. Team names, Andrew IDs, and campuses must be completed on the first page before submission. The assignment brief requires a GitHub link or PDF code appendix; its detailed Canvas rubric was not supplied here.
 
-From `latex/`, build an Overleaf ZIP with `zip -r ../overleaf-movie-revenue.zip main.tex sections references.bib figures`.
+The standalone LaTeX source can be compiled on Overleaf. To regenerate both the PDF and LaTeX from the saved experiment outputs, install ReportLab and run:
+
+```powershell
+python -m experiments.write_project_report --authors .local-agent-prompts/authors.json --code-url https://github.com/samaypanwar/nlp-movie-revenue/tree/project-writeup-2026-11-28
+```
+
+The local authors file is a JSON list of objects containing name, andrew_id, and campus. It is ignored along with the other local prompt files. Per-film outputs, data, and encoder caches also stay out of Git.

@@ -2,6 +2,12 @@
 .ipynb_checkpoints/
 __pycache__/
 .env
+/.local-agent-prompts/
+.venv/
+venv/
+.venv-experiments/
+*.pyc
+*.npz
 *.csv
 *.parquet
 *.zip
