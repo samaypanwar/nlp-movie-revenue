@@ -85,3 +85,27 @@ All tracks use evaluation windows 2005–2008, 2009–2011, 2012–2013, and 201
 Each run saves predictions, candidate scores, selected settings, and a manifest under `outputs/`. Topic runs also save numerical diagnostics. Paired intervals use 2,000 film bootstraps within release year. They condition on fitted models and observed years and do not include model-selection uncertainty. The release windows were already inspected, so these remain exploratory comparisons.
 
 Reports are written to `reports/`; per-film outputs, model caches, data, and virtual environments stay out of Git. The report generators expect all four windows and the output directory names shown above. `merge_text_only_folds` combines separately run projected CSSNMF windows using `--sources` and `--output`. `--window` runs one window, and `--help` lists each runner's options.
+
+## November 28 follow-up
+
+`followup.py` compares richer word TF-IDF features, standardized embedding ridge, median regression, description-style features, three text ablations, and shallow boosted trees. The candidate grids are fixed in the script. Each task uses the same chronological selection and saves all candidate scores separately. The report compares identical evaluation films against the original embedding ridge and training median.
+
+```powershell
+python -m experiments.followup --task lexical --corpus ../data/movie_corpus.csv
+python -m experiments.followup --task median --corpus ../data/movie_corpus.csv
+python -m experiments.followup --task style --corpus ../data/movie_corpus.csv
+
+# Local model resources for the fixed NLTK person recognizer.
+python -m nltk.downloader -d outputs/followup_2026_11_28/nltk_data averaged_perceptron_tagger_eng maxent_ne_chunker_tab words punkt_tab
+python -m experiments.text_variants --stage prepare --corpus ../data/movie_corpus.csv --nltk-data outputs/followup_2026_11_28/nltk_data
+
+# Use the interpreter with sentence-transformers installed and MiniLM cached.
+python -m experiments.text_variants --stage encode --corpus ../data/movie_corpus.csv
+python -m experiments.followup --task ablations --corpus ../data/movie_corpus.csv
+python -m experiments.followup --task nonlinear --corpus ../data/movie_corpus.csv
+python -m experiments.report_followup
+```
+
+Each text variant has an original-embedding control fitted to the same permitted training films. Exact transformed duplicates are excluded from training. The fixed name recognizer has false positives and misses or partially masks some names; removing boilerplate sentences can remove plot information too. The ablations measure sensitivity to these particular transformations.
+
+Use a fresh `--output` root when changing preprocessing, data, or model settings. NER preparation can resume its cached person spans only when its preparation manifest matches. The recorded run uses NLTK 3.10.4 and sentence-transformers 5.2.3; manifests include model revision, resource hashes, and a check against the original embedding cache. The optional manually reviewed entity sample is saved with local outputs. Task prompts are local-only and excluded from Git.
