@@ -178,8 +178,6 @@ def main(args):
 
     authors = json.loads(Path(args.authors).read_text(encoding='utf-8')) if args.authors else []
     author_lines = [f'{row["name"]} | {row["andrew_id"]} | {row["campus"]}' for row in authors]
-    if not author_lines:
-        author_lines = ['Team names, Andrew IDs and campuses pending']
     table, ablations = evidence(Path(args.outputs))
     body = []
     for section, paragraphs in SECTIONS:
