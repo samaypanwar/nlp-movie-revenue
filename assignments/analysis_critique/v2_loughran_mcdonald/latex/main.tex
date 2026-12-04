@@ -1,0 +1,91 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newunicodechar}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{−}{\ensuremath{-}}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cite}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Number sections 1--5 so they match the assignment parts.
+\renewcommand{\thesection}{\arabic{section}}
+
+\begin{document}
+
+\title{When Is a Dictionary Not Enough?\\
+\large A Critique of Loughran and McDonald (2011)}
+
+\author{\IEEEauthorblockN{Samay Panwar}
+\IEEEauthorblockA{46-924: NLP in Finance --- Analysis Critique\\
+Carnegie Mellon University}}
+
+\maketitle
+
+% ---------------------------------------------------------------
+\section{Link to Analysis}
+
+T.~Loughran and B.~McDonald, ``When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks,'' \emph{Journal of Finance}, vol.~66, no.~1, pp.~35--65, 2011~\cite{lm2011}.
+
+\noindent\url{https://papers.ssrn.com/abstract=1331573}
+
+% ---------------------------------------------------------------
+\section{Describe the Analysis}
+
+Loughran and McDonald ask a simple question. Finance researchers measuring the tone of company filings were using the Harvard General Inquirer, a dictionary built for psychology and sociology. Does its list of negative words actually mean anything negative in a 10-K? To find out, they use 10-K filings from 1994 to 2008, taken from SEC EDGAR, which is public. They link these to stock returns and volume from CRSP, accounting data from Compustat, and data on fraud lawsuits, material weaknesses and earnings surprises. Those sources sit behind WRDS or other licences; the text is public, the outcomes are not.
+
+The NLP is bag-of-words with dictionaries, and nothing is learned from the data. Each 10-K becomes a vector of word counts, and its tone is the share of words that fall in a list. The authors read through the common words in 10-Ks and build six finance-specific lists: negative (2,337 words), positive, uncertainty, litigious, strong modal and weak modal. They also weight terms in the spirit of tf-idf, so a word found in almost every filing counts for less. They then regress returns around the filing date, and the other outcomes, on each tone measure with standard firm controls. The headline finding is that almost three-quarters (73.8\%) of the Harvard negative counts come from words like ``tax'', ``cost'', ``capital'', ``liability'' and ``vice'' (as in vice president). None of these is negative in finance. Their own negative list, especially once weighted, lines up better with returns, volume, volatility, fraud and earnings surprises. The advice is to use domain-specific dictionaries and to weight terms; the field took it up almost wholesale.
+
+% ---------------------------------------------------------------
+\section{Critique the Analysis}
+
+The main conclusion holds up. The Harvard list clearly misreads financial language, and the word-frequency tables make that case without any regression. The return results are weaker. They are statistically significant, but tone explains very little of the variation in filing-period returns. The return window also overlaps the filing date, so the result shows that the market reacts to something the list measures; that is a smaller claim than ``10-K tone predicts returns''. What the paper does well is the choice of method. A dictionary was a reasonable tool in 2011: it is transparent, cheap and easy to replicate. The authors also published their lists, and Notre Dame still maintains them. That is why almost every later paper in this area uses them.
+
+The weak spot is validation. The authors built the lists by reading words from the same 1994--2008 10-Ks they then test on, and nothing is held out. A dictionary is really a model whose weights are picked by hand, so it needs the same train/test split as any other model in this course. The method also has the usual bag-of-words problems. Negation is ignored, so ``did not benefit'' counts as positive; this probably explains why the positive list does so little. Every section is treated the same, so boilerplate in the risk factors counts as much as the MD\&A. And 10-Ks are sticky (firms copy most of last year's text), so the level of tone is largely a firm fixed effect. If I were redoing this, I would build the lists on 1994--2000 and test them on 2001--2008. I would add simple negation handling, score each section separately, and look at changes in tone from the previous year, the idea behind ``Lazy Prices''~\cite{lazyprices}. Finally, I would compare the hand-built lists with a supervised model, such as ridge regression on tf-idf features trained on past filings and returns. That tests ``finance-specific'' against ``learned from the data'', not just against a psychology dictionary.
+
+% ---------------------------------------------------------------
+\section{Use AI to Critique}
+
+\textbf{AI/LLM used:} Claude (Anthropic), model Claude Opus 5.5, run in a fresh session with web search enabled and no access to my own critique.
+
+\smallskip
+\noindent\textbf{Prompt:}
+{\small
+\begin{quote}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\input{prompt.tex}
+\end{quote}
+}
+
+\noindent\textbf{AI-generated critique (verbatim):}
+{\small
+\begin{quote}\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\input{aicrit.tex}
+\end{quote}
+}
+
+% ---------------------------------------------------------------
+\section{Compare Your Critiques}
+
+On how the paper uses NLP, the AI and I mostly agree. We both accept the misclassification result; the Harvard list really does count ``tax'' and ``liability'' as negative. We both see validation as the main weakness, since the lists are built and tested on the same 10-Ks, and we both suggest freezing them on 1994--2000 and testing on later years. We agree that bag-of-words can't handle negation, which explains the weak positive list. We also agree on section-level scores, within-firm changes in tone, and a supervised benchmark that learns word weights from returns. I described that benchmark in course terms (ridge on tf-idf); the AI cited Jegadeesh and Wu~\cite{jegadeesh2013}, who later did exactly this.
+
+The AI went further on term weighting, and that is the biggest thing I missed. It says that once both dictionaries are tf-idf weighted, the Harvard list becomes significant too, with a coefficient close to the finance list's. If so, the weighting does most of the work, since idf already shrinks common words like ``tax''. It also spotted a look-ahead issue: the idf weights use the whole sample, so each year's score borrows from later filings. Other points I didn't raise were testing the lists against human labels, formally testing whether the two coefficients differ, the weaker MD\&A results, and checking whether the lists work on 8-Ks or earnings calls. My critique, in turn, says more clearly that the return window is contemporaneous, so the paper shows a market reaction rather than a forecast. I also framed the dictionary as a hand-weighted model and brought in ``Lazy Prices'', which the AI did not. One caution: the AI wrote from memory and asked for its numbers to be checked, so I would confirm the tf-idf result in the paper before relying on it.
+
+% ---------------------------------------------------------------
+\begin{thebibliography}{1}
+
+\bibitem{lm2011}
+T.~Loughran and B.~McDonald, ``When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks,'' \emph{J. Finance}, vol.~66, no.~1, pp.~35--65, 2011.
+
+\bibitem{lazyprices}
+L.~Cohen, C.~Malloy, and Q.~Nguyen, ``Lazy prices,'' \emph{J. Finance}, vol.~75, no.~3, pp.~1371--1415, 2020.
+
+\bibitem{jegadeesh2013}
+N.~Jegadeesh and D.~Wu, ``Word power: A new approach for content analysis,'' \emph{J. Financial Economics}, vol.~110, no.~3, pp.~712--729, 2013.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,115 @@
+AI critique:
+
+Loughran and McDonald (LM) argue that a general-purpose sentiment
+dictionary, the Harvard General Inquirer H4N negative list,
+misclassifies the language of 10-Ks. They support this with a diagnostic
+result: by their count, almost three-quarters of H4N ``negative'' word
+occurrences in 10-Ks come from words that carry no negative meaning in a
+financial setting, such as tax, cost, capital, board, liability,
+foreign, vice, crude, cancer and mine. They then build six
+finance-specific lists: Fin-Neg (about 2,300 words), Fin-Pos, Fin-Unc,
+Fin-Lit, and strong and weak modal words. They test the lists against
+outcomes measured around 10-K filings from 1994 to 2008 (roughly 50,000
+firm-years). These outcomes are the four-day filing-period excess
+return, abnormal volume, post-filing return volatility, unexpected
+earnings, and indicators for 10b-5 fraud suits and material weaknesses.
+The main conclusions mostly follow from the evidence but are stated more
+strongly than the evidence allows. Under simple proportional weighting,
+H4N-Inf is not significant in the Fama--MacBeth return regressions and
+Fin-Neg is, which supports the headline. LM also show that once both
+lists are given their tf-idf-style weighting, (1+log tf)/(1+log
+a)·log(N/df), the H4N list becomes significant with a coefficient
+similar to Fin-Neg's. The fairer reading is therefore that term
+weighting does most of the work and the domain-specific list adds a
+modest further gain. The two fixes are partly substitutes.
+Down-weighting by idf mutes ubiquitous words like ``tax'' and ``cost'',
+which are exactly the misclassified ones. LM acknowledge this, but the
+abstract and the title's framing put the dictionary first. The positive
+list does not predict returns reliably, which LM explain by the frequent
+negation of positive words. That is an honest null, but it shows that
+their bag-of-words framework cannot capture polarity reversal. The
+Uncertainty, Litigious and Modal lists are also only weakly supported:
+they are positively correlated with Fin-Neg, and the paper does not show
+convincingly that they carry information beyond negativity.
+
+Several things are done well, and they explain why the lists became a
+standard. LM identify a real and measurable problem: polysemy, and
+domain mismatch between a psychosociological lexicon and regulatory
+prose. They quantify that problem by breaking word-count shares down by
+word, not just by asserting it. The word universe is chosen in a
+principled, reproducible way: every word, with its inflections taken
+from the 2of12inf word list, that appears in at least 5\% of 10-Ks.
+Choosing explicit inflections rather than a stemmer is a sensible
+decision, because Porter-style stemming would merge senses that matter.
+The lists were published and maintained, which made the paper unusually
+replicable. Testing several economically distinct outcomes, rather than
+returns alone, is a sound triangulation strategy. It also guards
+somewhat against the worry that the return result is a statistical
+fluke. The regressions include sensible controls: size, book-to-market,
+turnover, pre-filing alpha, institutional ownership and a Nasdaq dummy.
+Fama--MacBeth estimates with Newey--West errors deal with
+cross-sectional correlation. Treating term weighting as a first-class
+design choice was ahead of its time in finance.
+
+The weaknesses are mostly about validation. First, the lists were built
+by the authors themselves, judging which frequent words in 10-Ks from
+the same 1994--2008 corpus are negative in a financial sense. They are
+then tested on that same corpus. LM say the classification was done
+without looking at returns, and I have no reason to doubt that. Still,
+there is no held-out period or held-out corpus, no second independent
+coder, and no inter-annotator agreement statistic. There is also no
+direct intrinsic evaluation, for example precision and recall of Fin-Neg
+against human labels on sampled sentences. The validation is entirely
+extrinsic, through weak market outcomes. Second, the idf component is
+computed over the full sample, so each firm-year's weights use document
+frequencies from future filings. This is a mild but real look-ahead
+problem that matters for any trading interpretation. A rolling or
+expanding-window idf would be the correct out-of-sample version. Third,
+the economic and statistical signal is small. 10-K content is largely
+anticipated because earnings are usually announced earlier, so the
+four-day window has a low signal-to-noise ratio, explanatory power is
+modest, and the quintile return spreads are small. Small effects make
+comparisons between lists fragile, yet the paper gives no formal test of
+whether the Fin-Neg and H4N coefficients differ under the same
+weighting, or of non-nested model fit. Fourth, the paper's own
+robustness check on the MD\&A section, which is arguably where
+managerial tone actually lives, gives weaker results (from memory,
+largely insignificant). This raises the question of whether
+full-document counts partly reflect boilerplate risk-factor or legal
+language that tracks firm characteristics such as litigation exposure or
+industry rather than tone. Industry or firm fixed effects, or
+within-firm changes in tone, would address that confound better than the
+controls used. Finally, the method is unigram and context-free. It
+cannot handle negation (``not profitable''), scope, or forward-looking
+versus historical statements, and the null result for Fin-Pos is a
+symptom of that limitation.
+
+I would restructure the analysis around explicit, time-respecting
+validation. I would freeze the word lists and idf weights using only
+pre-period filings, for example 1994--2000. I would then test on later
+years and on another document type, such as earnings call transcripts or
+8-Ks, to show the lists transfer beyond the corpus they were built on. I
+would add an intrinsic benchmark: a stratified sample of sentences
+labelled by several annotators, with Cohen's kappa reported, to measure
+the precision of Fin-Neg directly. I would also report word-level
+contributions so readers can see whether a handful of high-frequency
+terms such as ``loss'' or ``impairment'' drive the results. To separate
+the dictionary effect from the weighting effect, I would run a full
+factorial design: each list crossed with each weighting scheme, plus
+formal tests of coefficient equality. I would include a supervised
+benchmark that learns word weights from returns on a training window, as
+Jegadeesh and Wu (2013) later did, to show how much signal any fixed
+list leaves unused. I would model changes in tone within each firm and
+analyse sections separately (MD\&A versus risk factors versus notes) to
+reduce boilerplate confounding. From a modern perspective, I would also
+compare the lists out of sample against negation-aware dictionary
+scoring and contextual classifiers such as FinBERT or zero-shot LLMs.
+That comparison would show whether ``when is a liability not a
+liability'' is best solved by a curated list or by models that read the
+word in context.
+
+Caveat: I wrote this from memory of the paper and did not access the
+full text during this task. The word counts, sample size, H4N
+misclassification share and MD\&A result are approximate, and the exact
+list sizes and regression coefficients should be checked against the
+published version before citing.
