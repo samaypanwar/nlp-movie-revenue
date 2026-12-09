@@ -1,0 +1,384 @@
+{
+  "corpus_sha256": "010d465208cacb27c025f0b0c221f192c13d44fbfa2630f4992ce9ddce2afcf9",
+  "embedding_sha256": "8567b743e02f951710e6077e316b0a0f59c8f25a2201261a3d596e9149c4a28d",
+  "topic_count_check": [
+    {
+      "topics": 3,
+      "relative_reconstruction_error": 0.9945759869433697,
+      "iterations": 53,
+      "top_words": [
+        [
+          "new",
+          "family",
+          "life",
+          "old",
+          "town",
+          "year",
+          "school",
+          "home",
+          "friends",
+          "father"
+        ],
+        [
+          "film",
+          "story",
+          "documentary",
+          "world",
+          "war",
+          "american",
+          "based",
+          "life",
+          "movie",
+          "director"
+        ],
+        [
+          "young",
+          "man",
+          "woman",
+          "love",
+          "falls",
+          "husband",
+          "story",
+          "girl",
+          "life",
+          "wife"
+        ]
+      ]
+    },
+    {
+      "topics": 5,
+      "relative_reconstruction_error": 0.9930104440852936,
+      "iterations": 65,
+      "top_words": [
+        [
+          "family",
+          "life",
+          "old",
+          "town",
+          "year",
+          "school",
+          "father",
+          "home",
+          "friends",
+          "mother"
+        ],
+        [
+          "film",
+          "documentary",
+          "story",
+          "life",
+          "movie",
+          "based",
+          "director",
+          "directed",
+          "feature",
+          "music"
+        ],
+        [
+          "young",
+          "man",
+          "woman",
+          "love",
+          "falls",
+          "husband",
+          "story",
+          "beautiful",
+          "wife",
+          "girl"
+        ],
+        [
+          "world",
+          "war",
+          "ii",
+          "american",
+          "group",
+          "story",
+          "army",
+          "soldiers",
+          "men",
+          "british"
+        ],
+        [
+          "new",
+          "york",
+          "city",
+          "comedy",
+          "special",
+          "apartment",
+          "streets",
+          "orleans",
+          "girlfriend",
+          "big"
+        ]
+      ]
+    },
+    {
+      "topics": 10,
+      "relative_reconstruction_error": 0.9894344363311729,
+      "iterations": 78,
+      "top_words": [
+        [
+          "family",
+          "old",
+          "father",
+          "year",
+          "home",
+          "mother",
+          "son",
+          "daughter",
+          "house",
+          "wife"
+        ],
+        [
+          "film",
+          "documentary",
+          "movie",
+          "directed",
+          "director",
+          "feature",
+          "based",
+          "short",
+          "american",
+          "music"
+        ],
+        [
+          "young",
+          "woman",
+          "husband",
+          "beautiful",
+          "girl",
+          "murder",
+          "couple",
+          "mysterious",
+          "tries",
+          "married"
+        ],
+        [
+          "world",
+          "war",
+          "ii",
+          "american",
+          "group",
+          "men",
+          "army",
+          "earth",
+          "soldiers",
+          "mission"
+        ],
+        [
+          "new",
+          "york",
+          "city",
+          "comedy",
+          "special",
+          "apartment",
+          "streets",
+          "police",
+          "girlfriend",
+          "orleans"
+        ],
+        [
+          "school",
+          "high",
+          "students",
+          "friends",
+          "student",
+          "group",
+          "teacher",
+          "college",
+          "girls",
+          "girl"
+        ],
+        [
+          "love",
+          "story",
+          "falls",
+          "true",
+          "based",
+          "fall",
+          "tells",
+          "girl",
+          "set",
+          "meets"
+        ],
+        [
+          "life",
+          "death",
+          "career",
+          "real",
+          "time",
+          "work",
+          "personal",
+          "make",
+          "live",
+          "living"
+        ],
+        [
+          "town",
+          "small",
+          "sheriff",
+          "local",
+          "murder",
+          "gang",
+          "people",
+          "killer",
+          "community",
+          "police"
+        ],
+        [
+          "man",
+          "wife",
+          "murder",
+          "prison",
+          "finds",
+          "friend",
+          "police",
+          "death",
+          "crime",
+          "killer"
+        ]
+      ]
+    }
+  ],
+  "folds": [
+    {
+      "Window": "2005–2008",
+      "Training films": 3296,
+      "Evaluation films": 806,
+      "Vocabulary": 8501
+    },
+    {
+      "Window": "2009–2011",
+      "Training films": 4102,
+      "Evaluation films": 678,
+      "Vocabulary": 9650
+    },
+    {
+      "Window": "2012–2013",
+      "Training films": 4780,
+      "Evaluation films": 461,
+      "Vocabulary": 10554
+    },
+    {
+      "Window": "2014–2016",
+      "Training films": 5241,
+      "Evaluation films": 715,
+      "Vocabulary": 11117
+    }
+  ],
+  "pooled_recorded_revenue": [
+    {
+      "Target": "revenue",
+      "Window": "Pooled",
+      "Model": "Plot: TF-IDF",
+      "Films": 2660,
+      "Controls MAE": 1.665577022229285,
+      "Comparison MAE": 1.7588351694529172,
+      "Δ MAE": 0.0932581472236317,
+      "Lower 95%": 0.0665254787951328,
+      "Upper 95%": 0.1194187295562548
+    },
+    {
+      "Target": "revenue",
+      "Window": "Pooled",
+      "Model": "Plot: NMF",
+      "Films": 2660,
+      "Controls MAE": 1.665577022229285,
+      "Comparison MAE": 1.6676354975125751,
+      "Δ MAE": 0.0020584752832898,
+      "Lower 95%": -1.283845158342425e-05,
+      "Upper 95%": 0.0040975475543892
+    },
+    {
+      "Target": "revenue",
+      "Window": "Pooled",
+      "Model": "Plot: Sentence embedding",
+      "Films": 2660,
+      "Controls MAE": 1.665577022229285,
+      "Comparison MAE": 1.6906340337391206,
+      "Δ MAE": 0.0250570115098353,
+      "Lower 95%": 0.0048085755102028,
+      "Upper 95%": 0.0446971267444664
+    }
+  ],
+  "topic_stability": [
+    {
+      "Seed": 17,
+      "Topic": 1,
+      "Cosine": 0.999999999361788,
+      "Top 10 shared terms": 10,
+      "Iterations": 66
+    },
+    {
+      "Seed": 17,
+      "Topic": 2,
+      "Cosine": 0.999999999583274,
+      "Top 10 shared terms": 10,
+      "Iterations": 66
+    },
+    {
+      "Seed": 17,
+      "Topic": 3,
+      "Cosine": 0.9999999995374674,
+      "Top 10 shared terms": 10,
+      "Iterations": 66
+    },
+    {
+      "Seed": 17,
+      "Topic": 4,
+      "Cosine": 0.999999998655378,
+      "Top 10 shared terms": 10,
+      "Iterations": 66
+    },
+    {
+      "Seed": 17,
+      "Topic": 5,
+      "Cosine": 0.999999999931406,
+      "Top 10 shared terms": 10,
+      "Iterations": 66
+    },
+    {
+      "Seed": 23,
+      "Topic": 1,
+      "Cosine": 0.9999999999947607,
+      "Top 10 shared terms": 10,
+      "Iterations": 65
+    },
+    {
+      "Seed": 23,
+      "Topic": 2,
+      "Cosine": 0.999999999925733,
+      "Top 10 shared terms": 10,
+      "Iterations": 65
+    },
+    {
+      "Seed": 23,
+      "Topic": 3,
+      "Cosine": 0.9999999999906884,
+      "Top 10 shared terms": 10,
+      "Iterations": 65
+    },
+    {
+      "Seed": 23,
+      "Topic": 4,
+      "Cosine": 0.9999999998943916,
+      "Top 10 shared terms": 10,
+      "Iterations": 65
+    },
+    {
+      "Seed": 23,
+      "Topic": 5,
+      "Cosine": 0.999999999999497,
+      "Top 10 shared terms": 10,
+      "Iterations": 65
+    }
+  ],
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.0.2",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1"
+  },
+  "original_notebook_commit": "9559e0b08bed3d00f82dd71b82135cff590d5450"
+}

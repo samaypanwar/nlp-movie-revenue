@@ -1,0 +1,270 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,amsmath,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{submission_figures/}}
+\renewenvironment{abstract}{\section*{Abstract}\normalsize}{\par}
+\title{Does Plot Add Predictive Value for Movie Box-Office Revenue?}
+\author{Samay Panwar, samayp, Pittsburgh \\ Anand Somayajula, asomayaj, Pittsburgh \\ Pin-Hua Chen, pinhuac, Pittsburgh \\ Christopher Lee, mmlee2, Pittsburgh}
+\date{46-924 Natural Language Processing}
+\begin{document}
+\maketitle
+\begin{abstract}
+We test whether movie overviews improve prediction of recorded box-office revenue beyond release timing, genre, runtime, franchise membership, and production company. We use nonnegative matrix factorization to describe five topics in 32,105 English-original-language overviews. For prediction, we compare three text representations in ridge regressions across four chronological evaluation windows covering 2,660 films. The metadata model has a pooled mean absolute error of 1.666 in log revenue units. Adding sentence embeddings increases error by 0.025, while topic weights make little difference. The overviews yield interpretable themes, but the tested text representations add little predictive value given the available metadata. These retrospective results are conditional on the dataset and the tested models.
+\end{abstract}
+\section{Introduction}
+
+Box-office revenue varies substantially across films released in the same
+period. For a studio or investor comparing projects, a plot overview is a compact
+description of the product. It may convey characters, settings, or conflicts
+that are absent from a genre label. Production companies and franchises can
+also encode information about project scale or distribution. The practical
+question is whether the overview improves predictions once those other fields
+are available.
+
+We study this question using movie metadata distributed on Kaggle
+\cite{movies}. We first extract five topics to see what themes are recoverable
+from the overviews. We then compare three text representations on later releases,
+holding the metadata model and evaluation films fixed. The full metadata model
+is strongest without text in the pooled comparison. Production company has the
+largest incremental contribution among the control blocks we tested.
+
+\section{Methods}
+
+\subsection{Data and response}
+
+A document is one movie's complete overview. Of the 45,466 source rows, we keep
+English-original-language films with valid movie IDs and usable overviews.
+We normalize whitespace, remove known placeholders, collapse equivalent
+records, and exclude conflicting movie IDs. This leaves 32,105 films for topic
+analysis. We treat zero budget, runtime, and revenue as missing. There are
+6,348 cleaned films with positive recorded revenue and a valid release date.
+The predictive comparison also requires a listed production company and
+release-year CPI coverage. Both revenue targets use the same films.
+
+The primary response is the natural log of recorded revenue. The source
+contains no per-film currency or geographic gross definition. In a sensitivity
+analysis, we assume comparable nominal USD and multiply recorded revenue by the
+ratio of 2016 CPI-U to release-year CPI-U before taking logs. Annual CPI-U is
+the mean of the twelve monthly observations from the BLS series obtained
+through FRED \cite{cpi}. Release year approximates the timing of receipts.
+
+\subsection{Text representations and topic analysis}
+
+We form a TF--IDF matrix from lowercase alphabetic unigrams of at least two
+letters. We remove English stop words and keep terms appearing in at least two
+documents. The descriptive corpus has 30,054 retained terms. TF--IDF preserves
+specific words that may distinguish movies within the same genre. Topic weights summarize broader themes with fewer predictors, while sentence embeddings can represent similar meanings expressed with different words. Plot language may therefore add narrative information beyond the broad genre labels already in the metadata.
+
+Nonnegative matrix factorization (NMF) approximates the TF--IDF matrix as a
+product of movie--topic and topic--word matrices \cite{lee1999}. The five-topic
+specification keeps the topic table readable while allowing each overview to
+load on several themes. For descriptive assignments, we scale the movie
+weights by the corresponding topic-vector norms and use the largest weight.
+We select each representative film by cosine similarity to its dominant
+topic. We refit twice with perturbed initializations, match topics by cosine
+similarity, and compare their ten highest-weight words. We also check three, five, and ten topics using relative Frobenius reconstruction error and the top words, without revenue labels. This is a retrospective sensitivity check of the original five-topic descriptive choice, not a change to the predictive models. Reconstruction error alone cannot establish an optimal topic count because it generally decreases as topics are added.
+
+The frozen \texttt{all-MiniLM-L6-v2} sentence encoder supplies a
+384-dimensional embedding \cite{minilm,reimers2019}.
+The model uses its own tokenizer on the intact overview. For overviews above
+its context limit, we encode token windows, pool their vectors by token count,
+and normalize. This representation tests whether contextual information adds
+signal beyond the lexical features and compressed topic weights.
+
+\subsection{Controls and chronological evaluation}
+
+The controls are release year and month, runtime, multi-label genre, collection
+membership as a franchise proxy, and multi-label production-company indicators.
+Year and runtime are standardized, missing runtime is imputed with the training
+median, and month is one-hot encoded. Each company observed on at least five
+training films gets its own indicator. Other companies share a rare-company
+indicator. We use ridge regression with a fixed penalty of 1 for all
+comparisons. Revenue is continuous, so regression is appropriate; logging limits the influence of very large recorded grosses. Ridge shrinks coefficients for the many correlated word and company indicators and gives a common model for all three representations. The fixed penalty makes this a comparison at one regularization setting, rather than a fully tuned search. We add each plot representation separately and omit one control
+block at a time in the controls-only model to measure its contribution given
+the remaining blocks.
+
+We evaluate releases in 2005--2008, 2009--2011, 2012--2013, and 2014--2016,
+using only earlier films for training. The windows contain 806, 678, 461, and
+715 films, respectively. Training sets contain 3,296, 4,102, 4,780, and 5,241 films after duplicate exclusions; their fitted vocabularies contain 8,501, 9,650, 10,554, and 11,117 terms. Expanding chronological windows model the use of earlier films to predict later releases without a random split mixing release periods. The final window was inspected during model
+development. We fit TF--IDF, predictive NMF, and metadata transforms within
+each training fold. The descriptive NMF fit is separate. We exclude training
+overviews that exactly match a test overview after whitespace and case
+normalization.
+
+For each film, we subtract the controls-only absolute log error from the comparison-model absolute log error, then average these paired differences to obtain the change in MAE.
+We form pointwise 95\% percentile intervals from 2,000 paired bootstrap
+resamples of films within release year. These intervals are conditional on
+the observed years and fitted models. We display genre and company-support
+slices with at least 30 films and interpret them descriptively.
+
+\section{Results}
+
+\subsection{Coverage and narrative topics}
+
+Genre coverage increases sharply in the later decades, while CPI-adjusted
+medians move differently across genres (Figure~\ref{fig:coverage}). Films can
+belong to multiple genres. The amount of labeled data is therefore sensitive
+to both release period and the choice of genre.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{genre_by_decade.pdf}
+  \caption{Labeled film counts and median CPI-adjusted revenue for the five most
+  common genres among pre-2014 labeled films. Medians require 30 films.
+  The 2010s are partially observed. The adjustment assumes comparable nominal USD.}
+  \label{fig:coverage}
+\end{figure}
+
+NMF recovers recognizable themes around family, romance, and war
+(Table~\ref{tab:topics}). The largest topic includes family and coming-of-age
+language and accounts for about 48\% of overviews. The film and documentary
+topic also captures formulaic descriptions, as illustrated by its representative
+film. All five topics retain the same ten highest-weight words in both
+perturbed fits. This checks local stability under the tested initializations.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Five descriptive NMF topics. Two overviews with no retained terms
+  are excluded from dominant-topic counts.}
+  \label{tab:topics}
+  \begin{tabular}{@{}rp{0.36\linewidth}p{0.39\linewidth}r@{}}
+    \toprule
+    Topic & Selected top words & Representative film & Films \\
+    \midrule
+    1 & family, life, town, school & \emph{Kathleen} & 15,432 \\
+    2 & film, documentary, story, movie & \emph{The Prodigal Son} & 4,741 \\
+    3 & young, woman, love, husband & \emph{Corridor of Mirrors} & 4,797 \\
+    4 & world, war, American, army & \emph{Five Came Back} & 4,551 \\
+    5 & New, York, city, comedy & \emph{If These Knishes Could Talk} & 2,582 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The topic-count sensitivity check (Table~\ref{tab:rank}) supports five as a compact descriptive resolution. Three merges war with documentary language; ten separates additional themes such as school, small-town life, and crime. The lower reconstruction error at ten does not establish a more useful or uniquely correct interpretation. The stability result above applies to the five-topic fits and the tested initializations only.
+
+\begin{table}[htbp]
+\centering
+\caption{Topic-count sensitivity on the descriptive corpus. Relative reconstruction error is the Frobenius residual divided by the TF--IDF matrix norm; smaller is better, but increasing rank mechanically improves fit.}
+\label{tab:rank}
+\begin{tabular}{@{}lrl@{}}\toprule
+Topics & Relative error & Interpretation \\\midrule
+3 & 0.9946 & War and documentary language share a topic \\
+5 & 0.9930 & War and documentary separate; compact summary \\
+10 & 0.9894 & Adds school, small-town, life, and crime themes \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Incremental prediction from plot}
+
+On 2,660 evaluation films, the full controls model has pooled log MAE of
+1.666. TF--IDF increases MAE by 0.093 and the frozen embedding increases it by
+0.025. NMF changes MAE by about 0.002 (Table~\ref{tab:plot}). In 2014--2016,
+embedding MAE rises from 1.678 to 1.684, with a paired interval that spans
+zero. Under the CPI sensitivity, the pooled embedding change is $+0.020$ and
+the final-window change rounds to zero.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pooled incremental performance from adding plot to full controls.
+  Positive changes indicate higher error. Intervals are paired.}
+  \label{tab:plot}
+  \begin{tabular}{@{}lrrl@{}}
+    \toprule
+    Added representation & Log MAE & $\Delta$ MAE & 95\% interval \\
+    \midrule
+    TF--IDF & 1.759 & $+0.093$ & $[0.067, 0.119]$ \\
+    NMF weights & 1.668 & $+0.002$ & $[-0.00001, 0.00410]$ \\
+    Frozen sentence embedding & 1.691 & $+0.025$ & $[0.005, 0.045]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:paired} shows the embedding comparison by release window and
+major genre. The clearest increase in error by window occurs in 2009--2011
+($+0.061$, interval $[0.021, 0.101]$). In 2014--2016, drama and thriller show
+small improvements, but their intervals cross zero. The intervals also cross zero for both
+latest-window company-support groups. Intersections of genre with an individual production company are
+thin. The largest contains 18 films in 2014--2016 and falls to 17 after splitting
+by collection membership.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{paired_plot_errors.pdf}
+  \caption{Paired change in log MAE after adding the frozen plot embedding.
+  Bars show pointwise 95\% intervals. Negative values favor adding plot.
+  Genre groups overlap.}
+  \label{fig:paired}
+\end{figure}
+
+The pooled result still allows material changes for individual films. In the
+final window, adding the embedding reduces absolute log error for
+\emph{The Martian} from 2.744 to 0.841 and increases it for \emph{The BFG}
+from 0.317 to 2.334. These examples show why a few successful predictions
+provide limited evidence of a systematic gain.
+
+\subsection{Contribution of control blocks}
+
+Removing production company increases pooled log MAE by 0.166, the largest
+of the control ablations (Table~\ref{tab:controls}). In 2014--2016 the
+corresponding increase is 0.232, with an interval of $[0.147, 0.318]$.
+The smaller pooled contributions of runtime, genre, release timing, and
+franchise membership are measured with all other controls present.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pooled changes in log MAE when one metadata block is omitted.
+  Positive changes favor retaining the block.}
+  \label{tab:controls}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Omitted block & $\Delta$ MAE & 95\% interval \\
+    \midrule
+    Production company & $+0.166$ & $[0.127, 0.204]$ \\
+    Runtime & $+0.063$ & $[0.046, 0.080]$ \\
+    Genre & $+0.055$ & $[0.039, 0.069]$ \\
+    Release time & $+0.053$ & $[0.039, 0.067]$ \\
+    Franchise & $+0.030$ & $[0.016, 0.044]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+
+NMF recovers recognizable narrative themes, although its largest topic combines
+several settings and relationships and its documentary topic includes formulaic
+wording. Five topics give a compact summary rather than a uniquely correct
+segmentation. Given the full metadata controls, plot features provide little
+incremental predictive value in these fixed-penalty ridge models. Production
+company contributes most among the tested control blocks and may proxy for scale
+or distribution. These are conditional predictive associations, not evidence of
+causal mechanisms.
+
+Coverage limits this conclusion. The analysis includes only
+English-original-language films with positive recorded revenue, valid dates, a
+listed company, and CPI coverage. Missing labels and company coverage may vary
+over time. Currency, market scope, and receipt timing are undocumented, so
+inflation adjustment depends on a nominal-USD assumption. We also do not know
+when overviews or metadata became available. The evaluation windows were
+inspected during development, and the encoder may have encountered these
+historical films during pretraining. Bootstrap intervals condition on observed
+years and fitted models and ignore dependence among related films. The comparison
+is retrospective.
+
+Future work should use dated pre-release metadata and a new release cohort,
+compare text and metadata on identical films under validation-selected penalties,
+and test genre-specific release trends and budget where observed. Better revenue
+provenance would also make a forecasting interpretation more direct.
+
+\clearpage\begin{thebibliography}{9}
+\bibitem{lee1999} Daniel D. Lee and H. Sebastian Seung. Learning the parts of objects by non-negative matrix factorization. Nature, 401:788-791, 1999. \url{https://doi.org/10.1038/44565}
+\bibitem{reimers2019} Nils Reimers and Iryna Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. Proceedings of EMNLP-IJCNLP, pages 3982-3992, 2019. \url{https://aclanthology.org/D19-1410/}
+\bibitem{minilm} Sentence Transformers. all-MiniLM-L6-v2 model card. \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
+\bibitem{movies} sibamsamanta07. Movies Dataset 45K Films with Budget and Revenue. Kaggle. \url{https://www.kaggle.com/datasets/sibamsamanta07/movies-dataset-45k-films-with-budget-and-revenue}
+\bibitem{cpi} U.S. Bureau of Labor Statistics. Consumer Price Index for All Urban Consumers: All Items in U.S. City Average. CPIAUCNS, retrieved from FRED, Federal Reserve Bank of St. Louis. \url{https://fred.stlouisfed.org/series/CPIAUCNS}
+\end{thebibliography}
+\clearpage\appendix\section{Code and reproducibility}
+The code repository contains the corpus cleaner, exploratory notebook, model-comparison notebook, environment file, and experiment notes with data and execution instructions. This report concerns the fixed-penalty metadata comparison in notebooks/02\_model\_comparison.ipynb. The repository also contains later tuned and description-only experiments, which are separate from this comparison. The December 9 check reproduced all pooled results at the displayed precision, confirmed the topic counts and vocabulary, and added the topic-count sensitivity check. The source and submission figures are in latex/submission.tex and latex/submission\_figures/. Raw data and per-film outputs remain outside Git.
+\par Code: \url{https://github.com/samaypanwar/nlp-movie-revenue}
+\end{document}

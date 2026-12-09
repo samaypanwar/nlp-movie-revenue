@@ -1,0 +1,57 @@
+Submission report check - December 9, 2026
+
+Reviewed against project_rubric.pdf (250 points) and project_description.pdf.
+Submission file: reports/movie_revenue_submission.pdf
+Editable source: latex/submission.tex
+The supplied seven-page draft is the basis of this report. The separate
+movie_revenue_report.pdf covers later experiments and is not this submission.
+
+Abstract (10 points): present; summarizes the question, data, NMF, chronological
+ridge comparison, main result, and retrospective interpretation. Corrected the
+supplied draft's approximately 11-point abstract to 12 points.
+
+Introduction (30 points): states the finance question, relevance to studios and
+investors, Kaggle movie metadata, and a preview of the findings.
+
+Methods (85 points): defines one document as a complete movie overview; gives
+45,466 input rows, 32,105 cleaned overviews, 6,348 labeled/date-valid films,
+30,054 descriptive terms, and training-fold sample/vocabulary sizes. Cleaning,
+zero-value handling, CPI assumptions, and metadata restrictions are described.
+NMF is justified and its five-topic resolution is evaluated against three and
+ten topics through reconstruction error and interpretation; two initialization
+checks assess stability at five topics. These checks do not establish a global
+optimum or a uniquely correct topic count. Supervised prediction uses three
+text representations (TF-IDF, topic weights, sentence embeddings), with reasons
+for using each. Ridge and the log continuous response are justified. Four
+expanding chronological evaluation windows, training-only transforms, duplicate
+exclusions, MAE, and paired release-year bootstrap intervals are described.
+The fixed ridge penalty is explicitly distinguished from a tuned model.
+
+Results (35 points): topic interpretations, representative films, counts, local
+stability, and topic-count sensitivity have two relevant tables. Supervised
+performance and control ablations have two tables and an interval plot. The
+coverage figure supplies data context. Aggregate results were recomputed from
+the notebook with the pinned embedding cache and match the displayed values.
+The Martian and The BFG examples were updated to the recomputed errors. The
+18/17-film sparse-cell statement was checked for individual production-company
+and genre intersections and clarified to avoid confusing company-support groups.
+
+Discussion (45 points): draws supported conclusions for topics and prediction;
+relates the findings to the metadata question; explains selected revenue
+coverage, uncertain currency/market scope, unknown information availability,
+related-film dependence, encoder timing, retrospective evaluation, and future
+work. It does not claim that text has no predictive information in general or
+that these results establish a prospective forecasting system.
+
+Submission restrictions (45 points): PASS for the revised PDF. Eight pages
+precede the code appendix (limit: 10). All body, abstract, caption, table,
+reference, page-number, and vector-chart text is at least 12 points. There are
+four tables and two figures (six combined, fewer than 10). The appendix has a
+clickable link to the public, documented GitHub repository. All four team
+members' names, Andrew IDs, and campuses appear on page one as supplied.
+
+Remaining submission action: upload the revised PDF as the group submission
+on Gradescope and list all four group members. The assignment deadline is
+Wednesday December 9 at 11:59 PM ET (Thursday December 10 at 10:29 AM IST).
+No separate numerical word limit appears in the provided rubric. Detailed
+quality scores remain the instructor's judgment; this is not a grade guarantee.
