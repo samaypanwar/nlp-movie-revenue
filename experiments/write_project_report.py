@@ -210,8 +210,8 @@ def main(args):
     for index, (reference, url) in enumerate(REFERENCES, 1):
         tex.extend([f'[{index}] ' + tex_escape(reference) + r' \url{' + url + r'}\par', ''])
     appendix = ('The repository contains the corpus builder, two notebooks, experiment scripts, tests, '
-                'and reproduction instructions. The README gives data links and checksums; raw data, '
-                'per-film outputs, model caches, and local task prompts are excluded from Git. '
+                'and reproduction instructions in experiments/README.md. The main README summarizes '
+                'the methods and results. Raw data, per-film outputs, and model caches are excluded from Git. '
                 'The recorded follow-up used Python 3.11.9; the original Poetry environment specifies '
                 'Python 3.14. Manifests record the actual library versions and complete candidate scores. '
                 'Run python -m unittest discover -s experiments to execute the checks (27 passed).')

@@ -2,7 +2,7 @@
 .ipynb_checkpoints/
 __pycache__/
 .env
-/.local-agent-prompts/
+/.local-notes/
 .venv/
 venv/
 .venv-experiments/

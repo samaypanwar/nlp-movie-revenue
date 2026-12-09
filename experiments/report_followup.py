@@ -198,8 +198,7 @@ def main(args):
               'No claim of accurate prospective box-office forecasting follows from a small MAE improvement.', '',
               '## Files and commands', '',
               'Run commands are in [experiments/README.md](../experiments/README.md). '
-              'The new output root is `outputs/followup_2026_11_28/`; per-film outputs and model caches are ignored by Git. '
-              'Local task prompts remain ignored and are not part of the repository contents.', '']
+              'The new output root is `outputs/followup_2026_11_28/`; per-film outputs and model caches are ignored by Git.', '']
     figures = reports / 'figures'
     figures.mkdir(exist_ok=True)
     plotted = main.drop(['Training median', 'Original embedding ridge', 'Original TF-IDF ridge']).sort_values('delta_mae')

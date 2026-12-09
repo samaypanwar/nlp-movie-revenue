@@ -4,7 +4,7 @@ The scripts extend the two notebooks with ridge tuning, supervised topics, and c
 
 ## Setup
 
-Run commands from the repository root after installing the environment described in the main README. The experiments use NumPy, SciPy, pandas, scikit-learn, matplotlib, and threadpoolctl. The recorded runs used Python 3.11.9; the original Poetry environment specifies Python 3.14. Manifests record the environment used for each run.
+Run commands from the repository root. The experiments use NumPy, SciPy, pandas, scikit-learn, matplotlib, and threadpoolctl. The recorded runs used Python 3.11.9; the original Poetry environment specifies Python 3.14. Manifests record the environment used for each run.
 
 Build the corpus with `python notebooks/corpus.py`. By default, scripts read `~/datasets/nlp-movie-revenue/derived/movie_corpus.csv`, matching the corpus builder. Set `MOVIE_DATA_DIR` to change the data directory, or pass `--corpus` explicitly. Scripts that need titles also accept `--raw` for the original metadata CSV. The metadata experiment runner requires an explicit `--corpus`.
 
@@ -108,4 +108,4 @@ python -m experiments.report_followup
 
 Each text variant has an original-embedding control fitted to the same permitted training films. Exact transformed duplicates are excluded from training. The fixed name recognizer has false positives and misses or partially masks some names; removing boilerplate sentences can remove plot information too. The ablations measure sensitivity to these particular transformations.
 
-Use a fresh `--output` root when changing preprocessing, data, or model settings. NER preparation can resume its cached person spans only when its preparation manifest matches. The recorded run uses NLTK 3.10.4 and sentence-transformers 5.2.3; manifests include model revision, resource hashes, and a check against the original embedding cache. The optional manually reviewed entity sample is saved with local outputs. Task prompts are local-only and excluded from Git.
+Use a fresh `--output` root when changing preprocessing, data, or model settings. NER preparation can resume its cached person spans only when its preparation manifest matches. The recorded run uses NLTK 3.10.4 and sentence-transformers 5.2.3; manifests include model revision, resource hashes, and a check against the original embedding cache. The optional manually reviewed entity sample is saved with local outputs.

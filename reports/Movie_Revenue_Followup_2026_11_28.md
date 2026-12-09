@@ -209,4 +209,4 @@ The original release windows were already inspected. These experiments were spec
 
 ## Files and commands
 
-Run commands are in [experiments/README.md](../experiments/README.md). The new output root is `outputs/followup_2026_11_28/`; per-film outputs and model caches are ignored by Git. Local task prompts remain ignored and are not part of the repository contents.
+Run commands are in [experiments/README.md](../experiments/README.md). The new output root is `outputs/followup_2026_11_28/`; per-film outputs and model caches are ignored by Git.
